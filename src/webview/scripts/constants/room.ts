@@ -1,5 +1,5 @@
 import { createPubSub } from "create-pubsub";
-import BitTorrentTrackerClient from "bittorrent-tracker-websocket-client";
+import BitTorrentTrackerClient, { type Peer } from "bittorrent-tracker-ws-client";
 import getSha1Hash from "tiny-hashes/sha1";
 import getRandomElementFromArray from "random-item";
 import changeCase from "camelcase";
@@ -8,7 +8,6 @@ import { HoursMinutesSeconds, InitialSyncParameters, PeriodicSyncParameters } fr
 import { possiblePeerIdSuffixes } from "./strings";
 import { adjectivesByLength, colorsByLength } from "./words";
 
-type Peer = import("simple-peer").Instance & { id: string };
 type RoomEventEmitter<T = void> = (data: T, targetPeersIds?: string[]) => Promise<void>;
 type RoomEventHandler<T = void> = (data: T, peerId: string) => void;
 type RoomEventListener<T = void> = (handler: RoomEventHandler<T>) => void;
@@ -52,7 +51,7 @@ function prepareRoom({
   const peers = new Map<string, Peer>();
 
   const client = new BitTorrentTrackerClient({
-    peerId: Buffer.from(peerId),
+    peerId: new TextEncoder().encode(peerId),
     announce: trackersAnnounceURLs,
     infoHash: getSha1Hash(`${packageName}-${id}`),
   });
@@ -64,7 +63,7 @@ function prepareRoom({
     }
 
     const onConnect = () => {
-      const onMessage = (data: string) => emitDataReceived([peer, data]);
+      const onMessage = (data: Uint8Array) => emitDataReceived([peer, new TextDecoder().decode(data)]);
 
       const onClose = () => {
         peer.removeListener("data", onMessage);
