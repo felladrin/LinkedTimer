@@ -1,6 +1,7 @@
 import { Anchor, Modal } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { WEBRTC_SUPPORT } from "simple-peer";
+
+const WEBRTC_SUPPORT = typeof RTCPeerConnection !== "undefined";
 
 export function NoWebRtcSupportModal() {
   const [isModalOpened, modal] = useDisclosure(!WEBRTC_SUPPORT);
