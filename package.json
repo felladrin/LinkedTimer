@@ -70,7 +70,7 @@
     "buffer": "^6.0.3",
     "camelcase": "^10.0.0",
     "create-pubsub": "^2.0.0",
-    "dpdm": "^4.0.0",
+    "dpdm": "^5.0.0",
     "easytimer.js": "^4.5.4",
     "eslint": "^10.0.0",
     "events": "^3.3.0",
